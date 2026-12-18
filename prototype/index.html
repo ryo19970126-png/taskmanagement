@@ -9,7 +9,7 @@
 <body>
 
 <!-- ===== ログイン / 新規登録 画面 ===== -->
-<div id="screen-auth" class="screen active">
+<div id="screen-auth" class="screen">
   <div class="auth-container">
     <div class="auth-logo">
       <span class="logo-icon">📋</span>
@@ -154,7 +154,7 @@
           <input type="date" id="card-due-date">
           <span class="overdue-badge hidden" id="overdue-badge">期限超過</span>
         </div>
-        <div class="sidebar-field">
+        <div class="sidebar-field" id="card-assignee-field">
           <label>担当者</label>
           <select id="card-assignee"></select>
         </div>
@@ -196,7 +196,7 @@
         <span class="color-swatch" data-color="#838C91" style="background:#838C91"></span>
       </div>
     </div>
-    <div class="drawer-section">
+    <div class="drawer-section" id="drawer-members-section">
       <label>メンバー</label>
       <div id="drawer-members-list"></div>
       <input type="email" id="drawer-invite-email" placeholder="メールアドレスで招待..." class="mt-s">

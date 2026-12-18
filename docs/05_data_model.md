@@ -11,10 +11,12 @@
 | id | UUID | PK | |
 | name | string | NOT NULL | 表示名 |
 | email | string | NOT NULL, UNIQUE | |
-| password_digest | string | NOT NULL | bcrypt ハッシュ |
+| password_digest | string | | bcrypt ハッシュ。ログイン実装までは NULL |
 | avatar_url | string | | nullable |
 | created_at | datetime | NOT NULL | |
 | updated_at | datetime | NOT NULL | |
+
+ログインを実装するまでは固定の1ユーザーを初期データとして登録し、`owner_id` などはそのユーザーを指す。テーブル構成は、後からログイン・招待を追加できるようにそのままにする。
 
 ### boards（ボード）
 
