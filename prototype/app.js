@@ -291,7 +291,7 @@ function currentBoard() { return state.boards.find(b => b.id === state.currentBo
 
 function renderDetailHeader() {
   const board = currentBoard();
-  $('#detail-header').style.background = `${board.background_color}cc`;
+  $('#detail-header').style.borderBottomColor = board.background_color;
   $('#board-title-display').textContent = board.title;
   $('#board-title-input').value = board.title;
   renderMemberAvatars();
@@ -687,6 +687,17 @@ function setupCardModal() {
     }
   });
 
+  // Delete
+  $('#btn-delete-card').addEventListener('click', () => {
+    const card = state.cards.find(c => c.id === currentCardId);
+    confirm(`「${card.title}」を削除しますか？`, () => {
+      state.cards = state.cards.filter(c => c.id !== card.id);
+      state.comments = state.comments.filter(c => c.card_id !== card.id);
+      closeModal();
+      showToast('カードを削除しました');
+    });
+  });
+
   // Comment
   $('#btn-comment-post').addEventListener('click', () => {
     const body = $('#comment-input').value.trim();
@@ -773,7 +784,7 @@ function setupDrawer() {
     swatch.addEventListener('click', () => {
       const board = currentBoard();
       board.background_color = swatch.dataset.color;
-      $('#detail-header').style.background = `${board.background_color}cc`;
+      $('#detail-header').style.borderBottomColor = board.background_color;
       $$('.color-swatch').forEach(s => s.classList.remove('selected'));
       swatch.classList.add('selected');
     });

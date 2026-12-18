@@ -102,7 +102,12 @@ a:hover { text-decoration: underline; }
   flex-shrink: 0;
 }
 .boards-header { background: var(--blue); color: #fff; }
-.detail-header { background: rgba(0,0,0,.18); color: #fff; position: relative; }
+.detail-header { background: #fff; color: var(--text); border-bottom: 3px solid var(--blue); position: relative; }
+.detail-header .header-logo, .detail-header .header-logo .logo-text { color: var(--text); }
+.detail-header .board-title-display:hover { background: var(--list-bg); }
+.detail-header .board-title-input { border: 2px solid var(--blue); }
+.detail-header .btn-header { background: var(--list-bg); color: var(--text); }
+.detail-header .btn-header:hover { background: #d3d6db; }
 .header-logo { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #fff; font-weight: 700; font-size: 16px; }
 .header-logo .logo-icon { font-size: 20px; }
 .header-logo .logo-text { color: #fff; }
@@ -152,7 +157,7 @@ a:hover { text-decoration: underline; }
 .boards-empty p { margin-bottom: 16px; font-size: 16px; }
 
 /* ===== Board Detail Screen ===== */
-#screen-detail { background: var(--blue); }
+#screen-detail { background: #fff; }
 #screen-detail.active { display: flex; flex-direction: column; }
 
 .lists-wrap {
@@ -164,11 +169,11 @@ a:hover { text-decoration: underline; }
   gap: 12px;
 }
 .lists-wrap::-webkit-scrollbar { height: 8px; }
-.lists-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 4px; }
+.lists-wrap::-webkit-scrollbar-thumb { background: rgba(9,30,66,.2); border-radius: 4px; }
 
 /* ===== List Column ===== */
 .list-col {
-  background: var(--list-bg);
+  background: var(--bg);
   border-radius: var(--radius-lg);
   width: 272px;
   min-width: 272px;
@@ -177,7 +182,7 @@ a:hover { text-decoration: underline; }
   flex-direction: column;
   flex-shrink: 0;
 }
-.list-col.drag-over { outline: 2px solid #fff; }
+.list-col.drag-over { outline: 2px solid var(--blue); }
 .list-header {
   display: flex; align-items: center; padding: 10px 12px 4px;
   cursor: grab; user-select: none;
@@ -243,11 +248,11 @@ a:hover { text-decoration: underline; }
   min-width: 272px; width: 272px; flex-shrink: 0;
 }
 .add-list-btn {
-  background: rgba(255,255,255,.25); color: #fff; border-radius: var(--radius-lg);
+  background: var(--bg); color: var(--text-muted); border-radius: var(--radius-lg);
   padding: 10px 14px; width: 100%; text-align: left; font-size: 14px;
   display: flex; align-items: center; gap: 6px;
 }
-.add-list-btn:hover { background: rgba(255,255,255,.35); }
+.add-list-btn:hover { background: var(--list-bg); color: var(--text); }
 .add-list-form { background: var(--list-bg); border-radius: var(--radius-lg); padding: 10px 10px 8px; }
 .add-list-form input { width: 100%; border: 2px solid var(--blue); border-radius: var(--radius); padding: 6px 8px; outline: none; font-size: 14px; }
 .add-list-actions { display: flex; gap: 8px; margin-top: 8px; }
@@ -310,7 +315,9 @@ a:hover { text-decoration: underline; }
 .new-board-modal h3 { margin-bottom: 20px; font-size: 16px; }
 
 /* Confirm Modal */
-.confirm-modal { width: 320px; padding: 28px 24px; text-align: center; }
+/* ボード設定ドロワー(250)から開くため、それより前面に出す */
+#modal-confirm { z-index: 300; }
+.confirm-modal{ width: 320px; padding: 28px 24px; text-align: center; }
 .confirm-modal p { font-size: 15px; margin-bottom: 20px; color: var(--text); }
 .confirm-actions { display: flex; gap: 10px; justify-content: center; }
 
