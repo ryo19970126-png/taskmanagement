@@ -1,5 +1,12 @@
 'use strict';
 
+// ===== Feature Flags =====
+// Could の機能。true にすると画面に表示される
+const FEATURES = {
+  login: false,   // ログイン / 新規登録 / ログアウト / プロフィール
+  invite: false,  // メンバー招待・除外・担当者アサイン
+};
+
 // ===== Mock State =====
 let state = {
   currentUser: null,
@@ -483,7 +490,7 @@ function makeListEl(list) {
 }
 
 function makeCardHtml(card) {
-  const user = card.assigned_user_id ? state.users.find(u => u.id === card.assigned_user_id) : null;
+  const user = FEATURES.invite && card.assigned_user_id ? state.users.find(u => u.id === card.assigned_user_id) : null;
   const comments = state.comments.filter(c => c.card_id === card.id);
   const overdue = isOverdue(card.due_date);
   const priority = PRIORITIES[card.priority];
@@ -993,6 +1000,29 @@ function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// ===== Feature Flags の反映 =====
+function applyFeatures() {
+  $('#header-user-menu').classList.toggle('hidden', !FEATURES.login);
+  $('#board-member-avatars').classList.toggle('hidden', !FEATURES.invite);
+  $('#drawer-members-section').classList.toggle('hidden', !FEATURES.invite);
+  $('#card-assignee-field').classList.toggle('hidden', !FEATURES.invite);
+
+  // 招待がなければ他アカウントは登場しない
+  if (!FEATURES.invite) {
+    state.boardMembers = state.boardMembers.filter(m => m.role === 'owner');
+    state.comments = state.comments.filter(c => c.user_id === 'u1');
+    state.cards.forEach(c => c.assigned_user_id = null);
+  }
+
+  // ログインがなければ固定の1ユーザーとして、ボード一覧から始める
+  if (!FEATURES.login) {
+    state.currentUser = state.users[0];
+    goBoards();
+  } else {
+    showScreen('screen-auth');
+  }
+}
+
 // ===== Init =====
 document.addEventListener('DOMContentLoaded', () => {
   setupAuth();
@@ -1002,6 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupDrawer();
   setupProfile();
   setupListsWrapDnD();
+  applyFeatures();
 
   // Keyboard close for modals
   document.addEventListener('keydown', e => {
