@@ -24,7 +24,7 @@
 | title | string | NOT NULL | |
 | background_color | string | NOT NULL | デフォルト `#0079BF` |
 | owner_id | UUID | FK → users, NOT NULL | |
-| is_archived | boolean | NOT NULL | デフォルト false |
+| is_archived | boolean | NOT NULL | デフォルト false。アーカイブ（将来実装）用 |
 | created_at | datetime | NOT NULL | |
 | updated_at | datetime | NOT NULL | |
 
@@ -36,7 +36,7 @@
 | board_id | UUID | FK → boards, NOT NULL | |
 | title | string | NOT NULL | |
 | position | integer | NOT NULL | 並び順（昇順） |
-| is_archived | boolean | NOT NULL | デフォルト false |
+| is_archived | boolean | NOT NULL | デフォルト false。アーカイブ（将来実装）用 |
 | created_at | datetime | NOT NULL | |
 | updated_at | datetime | NOT NULL | |
 
@@ -51,7 +51,7 @@
 | description | text | | nullable |
 | due_date | date | | nullable |
 | position | integer | NOT NULL | 並び順（昇順） |
-| label_color | string | | nullable。例: `#B04632` |
+| priority | enum | | nullable。`high` / `medium` / `low` |
 | created_at | datetime | NOT NULL | |
 | updated_at | datetime | NOT NULL | |
 
@@ -111,7 +111,7 @@
                                                     | description      |
                                                     | due_date         |
                                                     | position         |
-                                                    | label_color      |
+                                                    | priority         |
                                                     | created_at       |
                                                     | updated_at       |
                                                     +------------------+
