@@ -51,7 +51,7 @@
 | description | text | | nullable |
 | due_date | date | | nullable |
 | position | integer | NOT NULL | 並び順（昇順） |
-| label_color | string | | nullable。例: `#B04632` |
+| priority | enum | | nullable。`high` / `medium` / `low` |
 | created_at | datetime | NOT NULL | |
 | updated_at | datetime | NOT NULL | |
 
@@ -111,7 +111,7 @@
                                                     | description      |
                                                     | due_date         |
                                                     | position         |
-                                                    | label_color      |
+                                                    | priority         |
                                                     | created_at       |
                                                     | updated_at       |
                                                     +------------------+
