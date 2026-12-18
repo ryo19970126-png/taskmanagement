@@ -7,7 +7,7 @@
 | 分類 | 採用技術 |
 |---|---|
 | フロントエンド | React + TypeScript（Vite、dnd-kit） |
-| バックエンド | Java 21 + Spring Boot（Gradle、Spring Data JPA） |
+| バックエンド | Java 25 + Spring Boot 4.2（Gradle、Spring Data JPA） |
 | データベース | PostgreSQL |
 | バージョン管理 | Git + GitHub |
 

@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: taskmanagement
+
+# ログインを実装するまではローカル利用のみ
+server:
+  address: 127.0.0.1
