@@ -8,7 +8,7 @@
 |---|---|
 | フロントエンド | React + TypeScript（Vite、dnd-kit） |
 | バックエンド | Java 25 + Spring Boot 4.2（Gradle、Spring Data JPA） |
-| データベース | PostgreSQL |
+| データベース | PostgreSQL 18（開発環境は Docker） |
 | バージョン管理 | Git + GitHub |
 
 上記以外の技術は、必要になった段階で決めます。

@@ -1,7 +1,23 @@
 spring:
   application:
     name: taskmanagement
+  # 接続先は compose.yaml の PostgreSQL。環境変数があればそちらを使う
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/taskmanagement}
+    username: ${DB_USERNAME:taskmanagement}
+    password: ${DB_PASSWORD:taskmanagement}
+  jpa:
+    hibernate:
+      # テーブルは自動で作らない・変えない
+      ddl-auto: none
+    open-in-view: false
 
 # ログインを実装するまではローカル利用のみ
 server:
   address: 127.0.0.1
+
+# /actuator/health で DB の状態も表示する
+management:
+  endpoint:
+    health:
+      show-details: always
