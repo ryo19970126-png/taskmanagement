@@ -49,4 +49,6 @@ cd backend
 ./gradlew bootRun   # 起動（停止は Ctrl+C）
 ```
 
+テーブルは、`entity` のクラスをもとに起動時（テスト実行時を含む）に自動で作られます。
+
 起動後、`http://localhost:8080/actuator/health` の `status` と `components.db.status` が `UP` なら成功です。

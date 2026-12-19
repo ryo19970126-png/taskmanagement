@@ -8,8 +8,10 @@ spring:
     password: ${DB_PASSWORD:taskmanagement}
   jpa:
     hibernate:
-      # テーブルは自動で作らない・変えない
-      ddl-auto: none
+      # entity のクラスに合わせてテーブルを作る・列を足す（列の削除や改名は反映されない）
+      ddl-auto: update
+    # 実行した SQL をログに出す
+    show-sql: true
     open-in-view: false
 
 # ログインを実装するまではローカル利用のみ
