@@ -1,0 +1,134 @@
+package com.taskmanagement;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import com.taskmanagement.entity.Board;
+import com.taskmanagement.entity.BoardList;
+import com.taskmanagement.entity.Card;
+import com.taskmanagement.entity.Priority;
+import com.taskmanagement.entity.User;
+import com.taskmanagement.repository.BoardListRepository;
+import com.taskmanagement.repository.BoardRepository;
+import com.taskmanagement.repository.CardRepository;
+import com.taskmanagement.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+// サーバーは起動せず、Controller から本物の DB までを通して確かめる。
+// @Transactional なので、テストで作ったデータは終了時に取り消される。
+// 開発 DB にテストデータが入っていても影響されないよう、自分で作ったリストで絞って確かめる
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class CardApiTests {
+
+	@Autowired MockMvc mockMvc;
+	@Autowired UserRepository users;
+	@Autowired BoardRepository boards;
+	@Autowired BoardListRepository lists;
+	@Autowired CardRepository cards;
+	@Autowired EntityManager entityManager;
+
+	BoardList list;
+	Card full;
+	Card empty;
+
+	@BeforeEach
+	void setUp() {
+		User user = new User();
+		user.setName("テスト");
+		user.setEmail("card-api-test@example.com");
+		users.save(user);
+
+		Board board = new Board();
+		board.setTitle("ボード");
+		board.setOwner(user);
+		boards.save(board);
+
+		list = new BoardList();
+		list.setBoard(board);
+		list.setTitle("リスト");
+		lists.save(list);
+
+		// 保存する順と position の順をわざと逆にして、並び替えを確かめる
+		empty = new Card();
+		empty.setList(list);
+		empty.setTitle("任意項目なし");
+		empty.setPosition(2);
+		cards.save(empty);
+
+		full = new Card();
+		full.setList(list);
+		full.setTitle("全項目あり");
+		full.setDescription("説明");
+		full.setDueDate(LocalDate.of(2026, 12, 31));
+		full.setPriority(Priority.high);
+		full.setPosition(1);
+		cards.save(full);
+
+		entityManager.flush();
+		entityManager.clear();
+	}
+
+	@Test
+	void listIsFilteredByListIdAndSortedByPosition() throws Exception {
+		mockMvc.perform(get("/api/cards").param("listId", list.getId().toString()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].title").value("全項目あり"))
+				.andExpect(jsonPath("$[1].title").value("任意項目なし"));
+	}
+
+	@Test
+	void listWithoutFilterContainsSavedCards() throws Exception {
+		mockMvc.perform(get("/api/cards"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[?(@.id == '" + full.getId() + "')]").exists())
+				.andExpect(jsonPath("$[?(@.id == '" + empty.getId() + "')]").exists());
+	}
+
+	@Test
+	void getsOneCard() throws Exception {
+		mockMvc.perform(get("/api/cards/" + full.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(full.getId().toString()))
+				.andExpect(jsonPath("$.listId").value(list.getId().toString()))
+				.andExpect(jsonPath("$.title").value("全項目あり"))
+				.andExpect(jsonPath("$.description").value("説明"))
+				.andExpect(jsonPath("$.dueDate").value("2026-12-31"))
+				.andExpect(jsonPath("$.priority").value("high"))
+				.andExpect(jsonPath("$.position").value(1));
+	}
+
+	@Test
+	void optionalFieldsAreNull() throws Exception {
+		mockMvc.perform(get("/api/cards/" + empty.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.description").doesNotExist())
+				.andExpect(jsonPath("$.dueDate").doesNotExist())
+				.andExpect(jsonPath("$.priority").doesNotExist());
+	}
+
+	@Test
+	void unknownIdReturns404() throws Exception {
+		mockMvc.perform(get("/api/cards/" + UUID.randomUUID()))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void malformedIdReturns400() throws Exception {
+		mockMvc.perform(get("/api/cards/abc"))
+				.andExpect(status().isBadRequest());
+	}
+}
