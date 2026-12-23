@@ -52,3 +52,23 @@ cd backend
 テーブルは、`entity` のクラスをもとに起動時（テスト実行時を含む）に自動で作られます。
 
 起動後、`http://localhost:8080/actuator/health` の `status` と `components.db.status` が `UP` なら成功です。
+
+### 4. テストデータと API の確認
+
+アプリを一度起動してテーブルを作ってから、リポジトリ直下でテストデータを入れます。何度流しても重複しません。
+
+```sh
+docker compose exec -T db psql -U taskmanagement -d taskmanagement -v ON_ERROR_STOP=1 < backend/db/testdata.sql
+```
+
+アプリを起動した状態で、カードの API を呼びます。
+
+```sh
+curl http://localhost:8080/api/cards                 # 全カード（リストの順、カードの順）
+curl "http://localhost:8080/api/cards?listId=00000000-0000-0000-0000-000000000021"   # To Do のカードだけ
+curl http://localhost:8080/api/cards/00000000-0000-0000-0000-0000000000a1            # 1件
+```
+
+存在しない ID は 404、UUID の形でない ID は 400 が返ります。
+
+8080 番ポートを別のアプリが使っている場合は、`SERVER_PORT=8081 ./gradlew bootRun` で別のポートで起動できます。

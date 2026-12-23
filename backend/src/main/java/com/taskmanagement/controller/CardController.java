@@ -1,0 +1,36 @@
+package com.taskmanagement.controller;
+
+import java.util.List;
+import java.util.UUID;
+
+import com.taskmanagement.dto.CardResponse;
+import com.taskmanagement.service.CardService;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/cards")
+public class CardController {
+
+	private final CardService cardService;
+
+	public CardController(CardService cardService) {
+		this.cardService = cardService;
+	}
+
+	// GET /api/cards または GET /api/cards?listId=...
+	@GetMapping
+	public List<CardResponse> list(@RequestParam(required = false) UUID listId) {
+		return cardService.findAll(listId);
+	}
+
+	// GET /api/cards/{id}。UUID の形でなければ Spring が 400 を返す
+	@GetMapping("/{id}")
+	public CardResponse get(@PathVariable UUID id) {
+		return cardService.findById(id);
+	}
+}
