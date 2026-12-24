@@ -61,12 +61,14 @@ cd backend
 docker compose exec -T db psql -U taskmanagement -d taskmanagement -v ON_ERROR_STOP=1 < backend/db/testdata.sql
 ```
 
-アプリを起動した状態で、カードの API を呼びます。
+アプリを起動した状態で、カードとリストの API を呼びます。
 
 ```sh
 curl http://localhost:8080/api/cards                 # 全カード（リストの順、カードの順）
 curl "http://localhost:8080/api/cards?listId=00000000-0000-0000-0000-000000000021"   # To Do のカードだけ
 curl http://localhost:8080/api/cards/00000000-0000-0000-0000-0000000000a1            # 1件
+curl http://localhost:8080/api/lists                 # 全リスト（並び順。アーカイブ済みは除く）
+curl "http://localhost:8080/api/lists?boardId=00000000-0000-0000-0000-000000000010"  # テストボードのリストだけ
 ```
 
 存在しない ID は 404、UUID の形でない ID は 400 が返ります。
