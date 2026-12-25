@@ -74,3 +74,34 @@ curl "http://localhost:8080/api/lists?boardId=00000000-0000-0000-0000-0000000000
 存在しない ID は 404、UUID の形でない ID は 400 が返ります。
 
 8080 番ポートを別のアプリが使っている場合は、`SERVER_PORT=8081 ./gradlew bootRun` で別のポートで起動できます。
+
+## フロントエンドのセットアップ（macOS）
+
+### 1. Node.js の準備
+
+Node.js 24 を nvm で使います。nvm を[公式の手順](https://github.com/nvm-sh/nvm#installing-and-updating)で導入し、`~/.zshrc` に次がなければ追記して、ターミナルを開き直します。
+
+```sh
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+```
+
+```sh
+nvm install 24
+node -v   # v24 で始まれば OK
+```
+
+### 2. 起動と確認
+
+```sh
+cd frontend
+npm install      # 初回と、package.json が変わったとき
+npm run dev      # 起動（停止は Ctrl+C）
+```
+
+起動後、`http://localhost:5173` を開き、「TaskBoard」と表示されれば成功です。
+
+```sh
+npm run build    # 型チェックとビルド
+npm run lint     # コードの書き方のチェック
+```
