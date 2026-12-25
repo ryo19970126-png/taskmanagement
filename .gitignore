@@ -1,0 +1,21 @@
+# macOS が自動で作るファイル
+.DS_Store
+
+# 秘密の値を書くファイル(見本の .env.example は管理する)
+.env
+.env.*
+!.env.example
+
+# ログ
+*.log
+
+# エディタの個人設定
+.vscode/
+.idea/
+*.swp
+
+# Python が自動で作るファイル(.claude/ のスクリプト用)
+__pycache__/
+
+# Claude Code の個人設定(共有する設定 .claude/settings.json は管理する)
+.claude/settings.local.json
