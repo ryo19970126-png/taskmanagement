@@ -1,0 +1,13 @@
+/* アプリ全体の見た目。ボード画面を作るときに増やす */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #172b4d;
+  background: #fff;
+}
+
+h1 {
+  margin: 0;
+  padding: 16px 24px;
+  font-size: 20px;
+}
