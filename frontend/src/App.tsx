@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchCards, fetchLists } from './api.ts'
+import Board from './components/Board.tsx'
 import type { BoardList, Card } from './types.ts'
 
-// 画面の中身。リストごとに、カードのタイトルを箇条書きで表示する
+// 画面の中身。データを取得して、ボードを表示する
 function App() {
   // 画面が覚えておく値。lists が null の間は、まだ取得中
   const [lists, setLists] = useState<BoardList[] | null>(null)
@@ -30,20 +31,9 @@ function App() {
       ) : lists === null ? (
         <p>読み込み中...</p>
       ) : lists.length === 0 ? (
-        <p>リストがありません</p>
+        <p>リストを追加してプロジェクトを始めましょう</p>
       ) : (
-        lists.map((list) => (
-          <section key={list.id}>
-            <h2>{list.title}</h2>
-            <ul>
-              {cards
-                .filter((card) => card.listId === list.id)
-                .map((card) => (
-                  <li key={card.id}>{card.title}</li>
-                ))}
-            </ul>
-          </section>
-        ))
+        <Board lists={lists} cards={cards} />
       )}
     </>
   )
