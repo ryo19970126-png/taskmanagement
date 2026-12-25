@@ -111,5 +111,7 @@ npm run dev      # 起動（停止は Ctrl+C）
 
 ```sh
 npm run build    # 型チェックとビルド
-npm run lint     # コードの書き方のチェック
+npm run lint     # ESLint によるコードのチェック（警告があっても失敗）
 ```
+
+ESLint の設定は [frontend/eslint.config.js](frontend/eslint.config.js) にあります。TypeScript は 6.0 系を使います。ESLint 用の typescript-eslint が 7 系にまだ対応していないためで、対応したら 7 系に戻します。
