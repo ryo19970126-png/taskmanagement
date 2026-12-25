@@ -11,3 +11,12 @@ h1 {
   padding: 16px 24px;
   font-size: 20px;
 }
+
+h2 {
+  margin: 16px 24px 4px;
+  font-size: 16px;
+}
+
+p {
+  margin: 0 24px;
+}
