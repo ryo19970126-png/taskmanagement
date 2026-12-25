@@ -16,6 +16,8 @@ spring:
 
 # ログインを実装するまではローカル利用のみ
 server:
+  # ポートは固定。使用中のときは .claude/skills/start-app で空ける
+  port: 8080
   address: 127.0.0.1
 
 # /actuator/health で DB の状態も表示する

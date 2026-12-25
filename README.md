@@ -73,7 +73,13 @@ curl "http://localhost:8080/api/lists?boardId=00000000-0000-0000-0000-0000000000
 
 存在しない ID は 404、UUID の形でない ID は 400 が返ります。
 
-8080 番ポートを別のアプリが使っている場合は、`SERVER_PORT=8081 ./gradlew bootRun` で別のポートで起動できます。
+ポートは固定です（バックエンド 8080、フロントエンド 5173、データベース 5432）。使用中の場合は別のポートにせず、使っているアプリを止めてから起動します。次のコマンドで確認できます。
+
+```sh
+lsof -nP -iTCP:8080 -sTCP:LISTEN
+```
+
+Claude Code では `/start-app` で、起動と動作確認までまとめて実行できます（手順は [SKILL.md](.claude/skills/start-app/SKILL.md)）。
 
 ## フロントエンドのセットアップ（macOS）
 
