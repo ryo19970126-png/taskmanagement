@@ -1,0 +1,19 @@
+#!/bin/sh
+# コミットの直前に Git が実行する。失敗(0 以外)で終わると、コミットされない。
+# 有効にするには、一度だけ: git config core.hooksPath .githooks
+
+# frontend/ の変更を含まないコミットでは、何もしない
+git diff --cached --quiet -- frontend && exit 0
+
+cd "$(git rev-parse --show-toplevel)/frontend" || exit 1
+
+# エディタのボタンからのコミットなどで npm が見つからないときは、nvm を読み込む
+if ! command -v npm >/dev/null 2>&1; then
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+fi
+
+if ! npm run lint; then
+  echo "lint が失敗したので、コミットを中止しました。指摘を直してから、もう一度コミットしてください。" >&2
+  exit 1
+fi
