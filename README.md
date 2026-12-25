@@ -2,6 +2,32 @@
 
 要件定義書は [docs/requirements.md](docs/requirements.md) を参照してください。
 
+## 今できること
+
+- DB に登録されたリストとカードを、ボード画面に表示する
+- カードの優先度（高・中・低）と期限日を表示する（期限を過ぎた日付は赤字）
+- カードとリストを取得する読み取り API
+
+作成・編集・削除、ドラッグ＆ドロップ、ログインは未実装です。
+
+## 構成
+
+| 場所 | 内容 |
+|---|---|
+| [frontend/](frontend/) | 画面（React + TypeScript） |
+| [backend/](backend/) | API（Java + Spring Boot） |
+| [compose.yaml](compose.yaml) | 開発用のデータベース（PostgreSQL） |
+| [docs/](docs/) | 要件定義書 |
+| [prototype/](prototype/) | 画面の試作 |
+
+使っている技術と版は [技術スタック](docs/06_tech_stack.md) を参照してください。
+
+```
+ブラウザ → 画面（5173 番） → API（8080 番） → PostgreSQL（5432 番）
+```
+
+初めて動かすときは、「バックエンドのセットアップ」の 1〜4、「フロントエンドのセットアップ」の順に進めます。
+
 ## バックエンドのセットアップ（macOS）
 
 ### 1. ツールの導入
@@ -10,6 +36,8 @@
 brew install openjdk@25
 brew install --cask docker-desktop
 ```
+
+Gradle は、リポジトリに含まれる `./gradlew` が自動で取得するので、導入は不要です。
 
 インストール後に Docker アプリを起動します。
 
@@ -107,7 +135,7 @@ npm run dev      # 起動（停止は Ctrl+C）
 
 画面のデータはバックエンドから取得するので、先にデータベースとバックエンドを起動し、テストデータを入れておきます（上の「バックエンドのセットアップ」）。バックエンドと `npm run dev` は、別々のターミナルで実行します。
 
-起動後、`http://localhost:5173` を開き、「To Do」「Doing」「Done」とカードのタイトルが表示されれば成功です。`/api` への依頼は、Vite がバックエンド（`http://127.0.0.1:8080`）へ取り次ぎます。
+起動後、`http://localhost:5173` を開き、「To Do」「Doing」「Done」の列とカードが表示されれば成功です。`/api` への依頼は、Vite がバックエンド（`http://127.0.0.1:8080`）へ取り次ぎます。
 
 ```sh
 npm run build    # 型チェックとビルド
