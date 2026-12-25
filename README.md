@@ -115,3 +115,13 @@ npm run lint     # ESLint によるコードのチェック（警告があって
 ```
 
 ESLint の設定は [frontend/eslint.config.js](frontend/eslint.config.js) にあります。TypeScript は 6.0 系を使います。ESLint 用の typescript-eslint が 7 系にまだ対応していないためで、対応したら 7 系に戻します。
+
+### 3. コミット前の自動チェック
+
+リポジトリを取得したら、直下で一度だけ次を実行して、Git フックを有効にします。
+
+```sh
+git config core.hooksPath .githooks
+```
+
+`frontend/` の変更を含むコミットの直前に `npm run lint` が実行され、失敗するとコミットされません（設定は [.githooks/pre-commit](.githooks/pre-commit)）。先に `frontend/` で `npm install` を済ませておきます。調べるのはステージした内容ではなく、手元のファイルです。`git commit --no-verify` を使うとチェックは実行されません。
