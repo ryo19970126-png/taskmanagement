@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createCard, fetchCards, fetchLists } from './api.ts'
 import Board from './components/Board.tsx'
-import type { BoardList, Card } from './types.ts'
+import type { BoardList, Card, NewCard } from './types.ts'
 
 // 画面の中身。データを取得して、ボードを表示する
 function App() {
@@ -9,25 +9,16 @@ function App() {
   const [lists, setLists] = useState<BoardList[] | null>(null)
   const [cards, setCards] = useState<Card[]>([])
   const [failed, setFailed] = useState(false)
-  // 保存に失敗したときに出すメッセージ
-  const [saveError, setSaveError] = useState<{ message: string } | null>(null)
 
-  // 3秒たったら消す。続けて失敗したら、そこから数え直す
-  useEffect(() => {
-    if (!saveError) return
-    const timer = setTimeout(() => setSaveError(null), 3000)
-    return () => clearTimeout(timer)
-  }, [saveError])
-
-  async function addCard(listId: string, title: string) {
+  // 失敗したら false を返す(メッセージはモーダルが出す)
+  async function addCard(listId: string, newCard: NewCard) {
     try {
-      const card = await createCard(listId, title)
+      const card = await createCard(listId, newCard)
       // 返ってきたカードを足して、再読み込みせずに表示する
       setCards((current) => [...current, card])
       return true
     } catch (error) {
       console.error(error)
-      setSaveError({ message: 'カードを追加できませんでした' })
       return false
     }
   }
@@ -56,11 +47,6 @@ function App() {
         <p>リストを追加してプロジェクトを始めましょう</p>
       ) : (
         <Board lists={lists} cards={cards} onAddCard={addCard} />
-      )}
-      {saveError && (
-        <div className="toast" role="alert">
-          {saveError.message}
-        </div>
       )}
     </>
   )

@@ -7,6 +7,14 @@ export type BoardList = {
   position: number
 }
 
+// カードを作るときに送る形。CardCreateRequest.java と同じ項目にする(listId は別に渡す)
+export type NewCard = {
+  title: string
+  description: string | null
+  dueDate: string | null
+  priority: Card['priority']
+}
+
 export type Card = {
   id: string
   listId: string

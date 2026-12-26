@@ -1,12 +1,12 @@
-import type { BoardList, Card } from '../types.ts'
-import AddCardForm from './AddCardForm.tsx'
+import type { BoardList, Card, NewCard } from '../types.ts'
+import AddCardModal from './AddCardModal.tsx'
 import CardItem from './CardItem.tsx'
 
 // 1つの列。リスト名と、そのリストのカードを表示する
 type Props = {
   list: BoardList
   cards: Card[]
-  onAddCard: (listId: string, title: string) => Promise<boolean>
+  onAddCard: (listId: string, card: NewCard) => Promise<boolean>
 }
 
 function ListColumn({ list, cards, onAddCard }: Props) {
@@ -18,7 +18,7 @@ function ListColumn({ list, cards, onAddCard }: Props) {
           <CardItem key={card.id} card={card} />
         ))}
       </ul>
-      <AddCardForm onAdd={(title) => onAddCard(list.id, title)} />
+      <AddCardModal listTitle={list.title} onAdd={(card) => onAddCard(list.id, card)} />
     </section>
   )
 }

@@ -46,6 +46,9 @@ public class CardService {
 		Card card = new Card();
 		card.setList(list);
 		card.setTitle(request.title());
+		card.setDescription(request.description());
+		card.setDueDate(request.dueDate());
+		card.setPriority(request.priority());
 		// リストの末尾に置く。カードがないリストでは 1
 		card.setPosition(cards.findFirstByList_IdOrderByPositionDesc(list.getId())
 				.map(last -> last.getPosition() + 1)

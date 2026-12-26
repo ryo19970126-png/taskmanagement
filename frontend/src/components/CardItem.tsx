@@ -1,8 +1,6 @@
 import { formatDate, isOverdue } from '../date.ts'
+import { PRIORITY_LABELS } from '../priority.ts'
 import type { Card } from '../types.ts'
-
-// 優先度の値(API)と、画面に出す文字
-const PRIORITY_LABELS = { high: '高', medium: '中', low: '低' }
 
 // 1枚のカード
 function CardItem({ card }: { card: Card }) {
