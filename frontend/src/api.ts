@@ -1,5 +1,5 @@
 // バックエンドの API を呼ぶ関数
-import type { BoardList, Card } from './types.ts'
+import type { BoardList, Card, NewCard } from './types.ts'
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path)
@@ -10,11 +10,11 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json()
 }
 
-export async function createCard(listId: string, title: string): Promise<Card> {
+export async function createCard(listId: string, card: NewCard): Promise<Card> {
   const response = await fetch('/api/cards', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ listId, title }),
+    body: JSON.stringify({ listId, ...card }),
   })
   if (!response.ok) {
     throw new Error(`カードの追加に失敗しました (${response.status})`)

@@ -156,6 +156,42 @@ class CardApiTests {
 	}
 
 	@Test
+	void createsCardWithAllFields() throws Exception {
+		String location = postJson("{\"listId\":\"" + list.getId() + "\",\"title\":\"詳細あり\","
+				+ "\"description\":\"1行目\\n2行目\",\"dueDate\":\"2027-01-31\",\"priority\":\"medium\"}")
+				.andExpect(status().isCreated())
+				.andReturn().getResponse().getHeader("Location");
+
+		entityManager.flush();
+		entityManager.clear();
+		Card saved = cards.findById(UUID.fromString(location.substring("/api/cards/".length()))).orElseThrow();
+		assertEquals("1行目\n2行目", saved.getDescription());
+		assertEquals(LocalDate.of(2027, 1, 31), saved.getDueDate());
+		assertEquals(Priority.medium, saved.getPriority());
+	}
+
+	@Test
+	void omittedOrBlankDetailsAreNull() throws Exception {
+		postJson("{\"listId\":\"" + list.getId() + "\",\"title\":\"x\",\"description\":\"  \"}")
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.description").doesNotExist())
+				.andExpect(jsonPath("$.dueDate").doesNotExist())
+				.andExpect(jsonPath("$.priority").doesNotExist());
+	}
+
+	@Test
+	void invalidDueDateOrPriorityReturns400() throws Exception {
+		for (String field : new String[] { "\"dueDate\":\"2027-02-30\"", "\"priority\":\"urgent\"" }) {
+			postJson("{\"listId\":\"" + list.getId() + "\",\"title\":\"x\"," + field + "}")
+					.andExpect(status().isBadRequest());
+		}
+	}
+
+	private ResultActions postJson(String body) throws Exception {
+		return mockMvc.perform(post("/api/cards").contentType(MediaType.APPLICATION_JSON).content(body));
+	}
+
+	@Test
 	void firstCardInEmptyListGetsPosition1() throws Exception {
 		cards.deleteAll(cards.findByList_IdOrderByPositionAsc(list.getId()));
 
