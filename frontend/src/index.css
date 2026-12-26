@@ -91,3 +91,74 @@ p {
   color: #b04632;
   font-weight: 600;
 }
+
+.add-card-button {
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: #5e6c84;
+  background: none;
+  border: 0;
+  border-radius: 0 0 8px 8px;
+  cursor: pointer;
+}
+
+.add-card-button:hover {
+  color: #172b4d;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.add-card-form {
+  padding: 4px 8px 8px;
+}
+
+.add-card-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  border: 2px solid #0079bf;
+  border-radius: 3px;
+  outline: none;
+  resize: none;
+}
+
+.add-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.add-card-actions button {
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.add-card-ok {
+  color: #fff;
+  background: #0079bf;
+}
+
+.add-card-cancel {
+  color: #5e6c84;
+  background: none;
+}
+
+/* 保存に失敗したときのメッセージ */
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #fff;
+  background: #b04632;
+  border-radius: 4px;
+}
