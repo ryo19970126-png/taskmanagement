@@ -10,6 +10,18 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json()
 }
 
+export async function createCard(listId: string, title: string): Promise<Card> {
+  const response = await fetch('/api/cards', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ listId, title }),
+  })
+  if (!response.ok) {
+    throw new Error(`カードの追加に失敗しました (${response.status})`)
+  }
+  return response.json()
+}
+
 export function fetchLists() {
   return getJson<BoardList[]>('/api/lists')
 }

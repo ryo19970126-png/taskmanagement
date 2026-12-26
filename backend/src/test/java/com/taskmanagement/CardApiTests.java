@@ -1,6 +1,9 @@
 package com.taskmanagement;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,7 +25,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 // サーバーは起動せず、Controller から本物の DB までを通して確かめる。
@@ -130,5 +135,64 @@ class CardApiTests {
 	void malformedIdReturns400() throws Exception {
 		mockMvc.perform(get("/api/cards/abc"))
 				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void createsCardAtEndOfList() throws Exception {
+		String location = postCard(list.getId(), "  新しいカード　")
+				.andExpect(status().isCreated())
+				.andExpect(header().exists("Location"))
+				.andExpect(jsonPath("$.listId").value(list.getId().toString()))
+				.andExpect(jsonPath("$.title").value("新しいカード"))
+				.andExpect(jsonPath("$.position").value(3))
+				.andReturn().getResponse().getHeader("Location");
+
+		// いったん DB に書き出してから読み直し、保存されたことを確かめる
+		entityManager.flush();
+		entityManager.clear();
+		Card saved = cards.findById(UUID.fromString(location.substring("/api/cards/".length()))).orElseThrow();
+		assertEquals("新しいカード", saved.getTitle());
+		assertEquals(3, saved.getPosition());
+	}
+
+	@Test
+	void firstCardInEmptyListGetsPosition1() throws Exception {
+		cards.deleteAll(cards.findByList_IdOrderByPositionAsc(list.getId()));
+
+		postCard(list.getId(), "最初のカード")
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.position").value(1));
+	}
+
+	@Test
+	void blankOrTooLongTitleReturns400() throws Exception {
+		for (String title : new String[] { "", "   ", "　", "a".repeat(256) }) {
+			postCard(list.getId(), title).andExpect(status().isBadRequest());
+		}
+		postCard(list.getId(), "a".repeat(255)).andExpect(status().isCreated());
+	}
+
+	@Test
+	void missingFieldsReturn400() throws Exception {
+		for (String body : new String[] { "{}", "{\"title\":\"x\"}", "{\"listId\":\"" + list.getId() + "\"}",
+				"{\"listId\":\"abc\",\"title\":\"x\"}" }) {
+			mockMvc.perform(post("/api/cards").contentType(MediaType.APPLICATION_JSON).content(body))
+					.andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
+	void unknownOrArchivedListReturns404() throws Exception {
+		postCard(UUID.randomUUID(), "x").andExpect(status().isNotFound());
+
+		lists.findById(list.getId()).orElseThrow().setArchived(true);
+		postCard(list.getId(), "x").andExpect(status().isNotFound());
+	}
+
+	// title には、JSON でエスケープが要る文字を使わないこと
+	private ResultActions postCard(UUID listId, String title) throws Exception {
+		return mockMvc.perform(post("/api/cards")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"listId\":\"" + listId + "\",\"title\":\"" + title + "\"}"));
 	}
 }
