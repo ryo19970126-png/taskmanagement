@@ -1,8 +1,10 @@
 package com.taskmanagement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -223,6 +225,55 @@ class CardApiTests {
 
 		lists.findById(list.getId()).orElseThrow().setArchived(true);
 		postCard(list.getId(), "x").andExpect(status().isNotFound());
+	}
+
+	@Test
+	void updatesAllFieldsWithoutMovingCard() throws Exception {
+		putJson(full.getId(), "{\"title\":\"  直した　\",\"description\":\"1行目\\n2行目\","
+				+ "\"dueDate\":\"2027-03-01\",\"priority\":\"low\"}")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.title").value("直した"))
+				.andExpect(jsonPath("$.priority").value("low"));
+
+		entityManager.flush();
+		entityManager.clear();
+		Card saved = cards.findById(full.getId()).orElseThrow();
+		assertEquals("直した", saved.getTitle());
+		assertEquals("1行目\n2行目", saved.getDescription());
+		assertEquals(LocalDate.of(2027, 3, 1), saved.getDueDate());
+		assertEquals(Priority.low, saved.getPriority());
+		assertEquals(list.getId(), saved.getList().getId());
+		assertEquals(1, saved.getPosition());
+	}
+
+	@Test
+	void updateClearsOmittedOrBlankDetails() throws Exception {
+		putJson(full.getId(), "{\"title\":\"x\",\"description\":\"  \",\"dueDate\":null}")
+				.andExpect(status().isOk());
+
+		entityManager.flush();
+		entityManager.clear();
+		Card saved = cards.findById(full.getId()).orElseThrow();
+		assertNull(saved.getDescription());
+		assertNull(saved.getDueDate());
+		assertNull(saved.getPriority());
+	}
+
+	@Test
+	void invalidUpdateReturns400() throws Exception {
+		for (String body : new String[] { "{}", "{\"title\":\"　\"}", "{\"title\":\"" + "a".repeat(256) + "\"}",
+				"{\"title\":\"x\",\"dueDate\":\"2027-02-30\"}", "{\"title\":\"x\",\"priority\":\"urgent\"}" }) {
+			putJson(full.getId(), body).andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
+	void updatingUnknownCardReturns404() throws Exception {
+		putJson(UUID.randomUUID(), "{\"title\":\"x\"}").andExpect(status().isNotFound());
+	}
+
+	private ResultActions putJson(UUID id, String body) throws Exception {
+		return mockMvc.perform(put("/api/cards/" + id).contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 
 	// title には、JSON でエスケープが要る文字を使わないこと

@@ -47,6 +47,7 @@ p {
 
 .card {
   margin-bottom: 8px;
+  cursor: pointer;
   padding: 8px 10px;
   font-size: 14px;
   line-height: 1.4;
@@ -125,7 +126,8 @@ p {
   background: rgba(9, 30, 66, 0.54);
 }
 
-.modal form {
+.modal form,
+.modal-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -199,6 +201,57 @@ p {
 .button-plain {
   color: #5e6c84;
   background: none;
+}
+
+/* カードの詳細。長いタイトルや説明は折り返す */
+.detail-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-title input {
+  box-sizing: border-box;
+  width: 100%;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field h3 {
+  margin: 0;
+  font-size: 12px;
+  color: #5e6c84;
+}
+
+/* 押すと編集できる文字。ボタンだが、見た目は文章にする */
+.modal button.editable {
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: text;
+}
+
+.modal button.editable:hover {
+  background: #f4f5f7;
+}
+
+.modal button.description {
+  min-height: 64px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.modal input.overdue {
+  color: #b04632;
 }
 
 /* 保存に失敗したときのメッセージ */

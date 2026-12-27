@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.taskmanagement.dto.CardCreateRequest;
 import com.taskmanagement.dto.CardResponse;
+import com.taskmanagement.dto.CardUpdateRequest;
 import com.taskmanagement.service.CardService;
 
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -46,5 +48,11 @@ public class CardController {
 	public ResponseEntity<CardResponse> create(@Valid @RequestBody CardCreateRequest request) {
 		CardResponse created = cardService.create(request);
 		return ResponseEntity.created(URI.create("/api/cards/" + created.id())).body(created);
+	}
+
+	// PUT /api/cards/{id}。タイトル・説明・期限日・優先度をまとめて置き換える
+	@PutMapping("/{id}")
+	public CardResponse update(@PathVariable UUID id, @Valid @RequestBody CardUpdateRequest request) {
+		return cardService.update(id, request);
 	}
 }

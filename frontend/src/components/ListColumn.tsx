@@ -7,15 +7,16 @@ type Props = {
   list: BoardList
   cards: Card[]
   onAddCard: (listId: string, card: NewCard) => Promise<boolean>
+  onOpenCard: (cardId: string) => void
 }
 
-function ListColumn({ list, cards, onAddCard }: Props) {
+function ListColumn({ list, cards, onAddCard, onOpenCard }: Props) {
   return (
     <section className="list">
       <h2>{list.title}</h2>
       <ul>
         {cards.map((card) => (
-          <CardItem key={card.id} card={card} />
+          <CardItem key={card.id} card={card} onOpen={() => onOpenCard(card.id)} />
         ))}
       </ul>
       <AddCardModal listTitle={list.title} onAdd={(card) => onAddCard(list.id, card)} />
