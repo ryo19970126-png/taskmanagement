@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.taskmanagement.dto.CardCreateRequest;
+import com.taskmanagement.dto.CardMoveRequest;
 import com.taskmanagement.dto.CardResponse;
 import com.taskmanagement.dto.CardUpdateRequest;
 import com.taskmanagement.service.CardService;
@@ -13,6 +14,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -54,5 +56,11 @@ public class CardController {
 	@PutMapping("/{id}")
 	public CardResponse update(@PathVariable UUID id, @Valid @RequestBody CardUpdateRequest request) {
 		return cardService.update(id, request);
+	}
+
+	// PATCH /api/cards/{id}/move。所属リストと並び順を変える
+	@PatchMapping("/{id}/move")
+	public CardResponse move(@PathVariable UUID id, @Valid @RequestBody CardMoveRequest request) {
+		return cardService.move(id, request);
 	}
 }

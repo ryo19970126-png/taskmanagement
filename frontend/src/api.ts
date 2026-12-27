@@ -34,6 +34,18 @@ export async function updateCard(id: string, card: CardUpdate): Promise<Card> {
   return response.json()
 }
 
+export async function moveCard(id: string, listId: string, position: number): Promise<Card> {
+  const response = await fetch(`/api/cards/${id}/move`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ listId, position }),
+  })
+  if (!response.ok) {
+    throw new Error(`カードの移動に失敗しました (${response.status})`)
+  }
+  return response.json()
+}
+
 export function fetchLists() {
   return getJson<BoardList[]>('/api/lists')
 }

@@ -1,9 +1,11 @@
 package com.taskmanagement.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import com.taskmanagement.dto.CardCreateRequest;
+import com.taskmanagement.dto.CardMoveRequest;
 import com.taskmanagement.dto.CardResponse;
 import com.taskmanagement.dto.CardUpdateRequest;
 import com.taskmanagement.entity.BoardList;
@@ -70,6 +72,41 @@ public class CardService {
 		card.setDueDate(request.dueDate());
 		card.setPriority(request.priority());
 		return CardResponse.from(card);
+	}
+
+	// 移動元と移動先のカードの番号を、1, 2, 3… と振り直す。途中で失敗したら全部取り消される
+	@Transactional
+	public CardResponse move(UUID id, CardMoveRequest request) {
+		Card card = findCard(id);
+		BoardList source = card.getList();
+		BoardList target = lists.findById(request.listId())
+				.filter(found -> !found.isArchived())
+				// 別のボードのリストには移動できない
+				.filter(found -> found.getBoard().getId().equals(source.getBoard().getId()))
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "リストが見つかりません"));
+
+		List<Card> targetCards = otherCards(target, card);
+		// 末尾より大きい番号は、末尾にする
+		targetCards.add(Math.min(request.position() - 1, targetCards.size()), card);
+		card.setList(target);
+		renumber(targetCards);
+		if (!source.getId().equals(target.getId())) {
+			renumber(otherCards(source, card));
+		}
+		return CardResponse.from(card);
+	}
+
+	// リストにある、指定したカード以外のカード(並び順)
+	private List<Card> otherCards(BoardList list, Card excluded) {
+		List<Card> found = new ArrayList<>(cards.findByList_IdOrderByPositionAsc(list.getId()));
+		found.removeIf(card -> card.getId().equals(excluded.getId()));
+		return found;
+	}
+
+	private void renumber(List<Card> ordered) {
+		for (int i = 0; i < ordered.size(); i++) {
+			ordered.get(i).setPosition(i + 1);
+		}
 	}
 
 	private Card findCard(UUID id) {

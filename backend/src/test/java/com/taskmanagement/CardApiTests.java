@@ -3,6 +3,7 @@ package com.taskmanagement;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import com.taskmanagement.entity.Board;
@@ -274,6 +276,89 @@ class CardApiTests {
 
 	private ResultActions putJson(UUID id, String body) throws Exception {
 		return mockMvc.perform(put("/api/cards/" + id).contentType(MediaType.APPLICATION_JSON).content(body));
+	}
+
+	// full(1番目)、empty(2番目)の順に並んでいる
+	@Test
+	void reordersWithinList() throws Exception {
+		moveCard(full.getId(), list.getId(), 2).andExpect(status().isOk())
+				.andExpect(jsonPath("$.position").value(2));
+		assertOrder(list, "任意項目なし", "全項目あり");
+
+		moveCard(full.getId(), list.getId(), 1).andExpect(status().isOk());
+		assertOrder(list, "全項目あり", "任意項目なし");
+	}
+
+	@Test
+	void movesToEmptyListThenIntoMiddleAndEnd() throws Exception {
+		BoardList other = saveList(list.getBoard());
+
+		moveCard(full.getId(), other.getId(), 1).andExpect(status().isOk())
+				.andExpect(jsonPath("$.listId").value(other.getId().toString()));
+		assertOrder(other, "全項目あり");
+		// 移動元は番号が詰まる
+		assertOrder(list, "任意項目なし");
+
+		postCard(other.getId(), "末尾").andExpect(status().isCreated());
+		moveCard(empty.getId(), other.getId(), 2).andExpect(status().isOk());
+		assertOrder(other, "全項目あり", "任意項目なし", "末尾");
+		assertOrder(list);
+
+		// 大きすぎる番号は末尾になる
+		moveCard(full.getId(), other.getId(), 99).andExpect(status().isOk())
+				.andExpect(jsonPath("$.position").value(3));
+		assertOrder(other, "任意項目なし", "末尾", "全項目あり");
+	}
+
+	@Test
+	void moveToUnavailableListReturns404() throws Exception {
+		moveCard(full.getId(), UUID.randomUUID(), 1).andExpect(status().isNotFound());
+
+		Board board = new Board();
+		board.setTitle("別のボード");
+		board.setOwner(users.findById(list.getBoard().getOwner().getId()).orElseThrow());
+		boards.save(board);
+		moveCard(full.getId(), saveList(board).getId(), 1).andExpect(status().isNotFound());
+
+		BoardList archived = saveList(list.getBoard());
+		archived.setArchived(true);
+		moveCard(full.getId(), archived.getId(), 1).andExpect(status().isNotFound());
+
+		moveCard(UUID.randomUUID(), list.getId(), 1).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void invalidMoveReturns400() throws Exception {
+		moveCard(full.getId(), list.getId(), 0).andExpect(status().isBadRequest());
+		for (String body : new String[] { "{}", "{\"position\":1}", "{\"listId\":\"" + list.getId() + "\"}" }) {
+			mockMvc.perform(patch("/api/cards/" + full.getId() + "/move")
+					.contentType(MediaType.APPLICATION_JSON).content(body))
+					.andExpect(status().isBadRequest());
+		}
+	}
+
+	private ResultActions moveCard(UUID id, UUID listId, int position) throws Exception {
+		return mockMvc.perform(patch("/api/cards/" + id + "/move")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"listId\":\"" + listId + "\",\"position\":" + position + "}"));
+	}
+
+	private BoardList saveList(Board board) {
+		BoardList other = new BoardList();
+		other.setBoard(boards.findById(board.getId()).orElseThrow());
+		other.setTitle("別のリスト");
+		return lists.save(other);
+	}
+
+	// DB に書き出してから読み直し、並びと番号(1, 2, 3…)を確かめる
+	private void assertOrder(BoardList target, String... titles) {
+		entityManager.flush();
+		entityManager.clear();
+		List<Card> found = cards.findByList_IdOrderByPositionAsc(target.getId());
+		assertEquals(List.of(titles), found.stream().map(Card::getTitle).toList());
+		for (int i = 0; i < found.size(); i++) {
+			assertEquals(i + 1, found.get(i).getPosition());
+		}
 	}
 
 	// title には、JSON でエスケープが要る文字を使わないこと

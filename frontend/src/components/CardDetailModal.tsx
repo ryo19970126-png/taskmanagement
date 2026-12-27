@@ -2,12 +2,14 @@ import { useState, type KeyboardEvent } from 'react'
 import { isOverdue } from '../date.ts'
 import { isComposing } from '../keyboard.ts'
 import { PRIORITY_LABELS } from '../priority.ts'
-import type { Card, CardChanges } from '../types.ts'
+import type { BoardList, Card, CardChanges } from '../types.ts'
 import Modal from './Modal.tsx'
 import Toast from './Toast.tsx'
 
 type Props = {
   card: Card
+  lists: BoardList[]
+  onMove: (listId: string) => void
   // 保存に成功したら true を返す
   onUpdate: (changes: CardChanges) => Promise<boolean>
   onClose: () => void
@@ -32,7 +34,15 @@ function useSavingValue<T>(saved: T, save: (value: T) => Promise<boolean>) {
 }
 
 // カードの詳細。項目ごとに編集して保存する
-function CardDetailModal({ card, onUpdate, onClose, error, onErrorDone }: Props) {
+function CardDetailModal({
+  card,
+  lists,
+  onMove,
+  onUpdate,
+  onClose,
+  error,
+  onErrorDone,
+}: Props) {
   const [title, changeTitle] = useSavingValue(card.title, (value) => onUpdate({ title: value }))
   const [dueDate, changeDueDate] = useSavingValue(card.dueDate, (value) => onUpdate({ dueDate: value }))
   const [priority, changePriority] = useSavingValue(card.priority, (value) =>
@@ -171,6 +181,16 @@ function CardDetailModal({ card, onUpdate, onClose, error, onErrorDone }: Props)
             {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          所属リスト
+          <select value={card.listId} onChange={(e) => onMove(e.target.value)}>
+            {lists.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.title}
               </option>
             ))}
           </select>

@@ -48,12 +48,33 @@ p {
 .card {
   margin-bottom: 8px;
   cursor: pointer;
+  /* 長押しやドラッグで、文字が選ばれないようにする */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   padding: 8px 10px;
   font-size: 14px;
   line-height: 1.4;
   background: #fff;
   border-radius: 3px;
   box-shadow: 0 1px 3px rgba(9, 30, 66, 0.13), 0 0 0 1px rgba(9, 30, 66, 0.08);
+}
+
+/* ドラッグ中の、移動先に差し込んで見せているカード */
+.card.dragging {
+  opacity: 0.4;
+}
+
+/* ドラッグ中の、マウスに付いて動くカード */
+.card.overlay {
+  cursor: grabbing;
+  box-shadow: 0 8px 16px rgba(9, 30, 66, 0.25);
+}
+
+/* 移動先の列 */
+.list.target {
+  background: #e4f0f6;
+  box-shadow: 0 0 0 2px #0079bf;
 }
 
 .card-meta {
