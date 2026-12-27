@@ -1,3 +1,5 @@
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { BoardList, Card, NewCard } from '../types.ts'
 import AddCardModal from './AddCardModal.tsx'
 import CardItem from './CardItem.tsx'
@@ -6,19 +8,26 @@ import CardItem from './CardItem.tsx'
 type Props = {
   list: BoardList
   cards: Card[]
+  // ドラッグ中のカードの移動先になっているか
+  isTarget: boolean
   onAddCard: (listId: string, card: NewCard) => Promise<boolean>
   onOpenCard: (cardId: string) => void
 }
 
-function ListColumn({ list, cards, onAddCard, onOpenCard }: Props) {
+function ListColumn({ list, cards, isTarget, onAddCard, onOpenCard }: Props) {
+  // 列全体をドロップ先にする(見出し・下の余白・空のリストでも離せる)
+  const { setNodeRef } = useDroppable({ id: list.id })
+
   return (
-    <section className="list">
+    <section ref={setNodeRef} className={isTarget ? 'list target' : 'list'}>
       <h2>{list.title}</h2>
-      <ul>
-        {cards.map((card) => (
-          <CardItem key={card.id} card={card} onOpen={() => onOpenCard(card.id)} />
-        ))}
-      </ul>
+      <SortableContext items={cards} strategy={verticalListSortingStrategy}>
+        <ul>
+          {cards.map((card) => (
+            <CardItem key={card.id} card={card} onOpen={() => onOpenCard(card.id)} />
+          ))}
+        </ul>
+      </SortableContext>
       <AddCardModal listTitle={list.title} onAdd={(card) => onAddCard(list.id, card)} />
     </section>
   )

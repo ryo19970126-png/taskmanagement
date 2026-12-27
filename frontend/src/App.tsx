@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createCard, fetchCards, fetchLists, updateCard } from './api.ts'
+import { createCard, fetchCards, fetchLists, moveCard, updateCard } from './api.ts'
+import { cardsInList, placeCard } from './cardOrder.ts'
 import Board from './components/Board.tsx'
 import CardDetailModal from './components/CardDetailModal.tsx'
 import Toast from './components/Toast.tsx'
@@ -19,6 +20,8 @@ function App() {
   const cardsRef = useRef<Card[]>([])
   // 最後に頼んだ保存。次の保存は、これが終わってから始める
   const lastSave = useRef<Promise<unknown>>(Promise.resolve())
+  // 移動に失敗して、カードを取り直した回数
+  const reloads = useRef(0)
 
   const changeCards = useCallback((change: (current: Card[]) => Card[]) => {
     cardsRef.current = change(cardsRef.current)
@@ -26,14 +29,25 @@ function App() {
   }, [])
 
   // 保存は1件ずつ順番に送る。同時に送ると、古い内容で上書きすることがある
+  function enqueue<T>(task: () => Promise<T>) {
+    const result = lastSave.current.then(task)
+    lastSave.current = result
+    return result
+  }
+
   function saveCard(id: string, changes: CardChanges) {
-    const save = lastSave.current.then(async () => {
+    return enqueue(async () => {
       const card = cardsRef.current.find((c) => c.id === id)
       if (!card) return false
       const { title, description, dueDate, priority } = card
       try {
         const saved = await updateCard(id, { title, description, dueDate, priority, ...changes })
-        changeCards((current) => current.map((c) => (c.id === id ? saved : c)))
+        // 所属リストと並び順は、後に頼んだ移動を打ち消さないように、画面の値を残す
+        changeCards((current) =>
+          current.map((c) =>
+            c.id === id ? { ...saved, listId: c.listId, position: c.position } : c,
+          ),
+        )
         return true
       } catch (error) {
         console.error(error)
@@ -41,8 +55,36 @@ function App() {
         return false
       }
     })
-    lastSave.current = save
-    return save
+  }
+
+  // 先に画面を動かしてから保存する。index は移動先のリストで何番目か(0 始まり)
+  function move(id: string, listId: string, index: number) {
+    const before = cardsRef.current.find((c) => c.id === id)
+    if (!before) return
+    const beforeIndex = cardsInList(cardsRef.current, before.listId).findIndex((c) => c.id === id)
+    changeCards((current) => placeCard(current, id, listId, index))
+    const reloadsBefore = reloads.current
+
+    enqueue(async () => {
+      try {
+        await moveCard(id, listId, index + 1)
+        // 待っている間に取り直していたら、この移動を画面にもう一度反映する
+        if (reloads.current !== reloadsBefore) {
+          changeCards((current) => placeCard(current, id, listId, index))
+        }
+      } catch (error) {
+        console.error(error)
+        setError({ message: 'カードを移動できませんでした' })
+        try {
+          const latest = await fetchCards()
+          reloads.current += 1
+          changeCards(() => latest)
+        } catch {
+          // 取り直せないときは、移動する前の位置に戻す
+          changeCards((current) => placeCard(current, id, before.listId, beforeIndex))
+        }
+      }
+    })
   }
 
   // 失敗したら false を返す(メッセージはモーダルが出す)
@@ -83,12 +125,21 @@ function App() {
       ) : lists.length === 0 ? (
         <p>リストを追加してプロジェクトを始めましょう</p>
       ) : (
-        <Board lists={lists} cards={cards} onAddCard={addCard} onOpenCard={setOpenCardId} />
+        <Board
+          lists={lists}
+          cards={cards}
+          onAddCard={addCard}
+          onOpenCard={setOpenCardId}
+          onMoveCard={move}
+        />
       )}
       {openCard ? (
         <CardDetailModal
           key={openCard.id}
           card={openCard}
+          lists={lists ?? []}
+          // 選んだリストの末尾へ移動する
+          onMove={(listId) => move(openCard.id, listId, cardsInList(cards, listId).length)}
           onUpdate={(changes) => saveCard(openCard.id, changes)}
           onClose={() => setOpenCardId(null)}
           error={error}

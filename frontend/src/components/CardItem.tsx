@@ -1,38 +1,34 @@
-import { formatDate, isOverdue } from '../date.ts'
-import { PRIORITY_LABELS } from '../priority.ts'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import type { Card } from '../types.ts'
+import CardBody from './CardBody.tsx'
 
-// 1枚のカード
+// 一覧の1枚のカード。クリックで詳細を開き、ドラッグで移動する
 function CardItem({ card, onOpen }: { card: Card; onOpen: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: card.id,
+  })
+
   return (
-    <li>
+    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
+      {/* attributes で、ボタンとして扱われ、キーボードで選べるようになる */}
       <div
-        className="card"
-        role="button"
-        tabIndex={0}
+        className={isDragging ? 'card dragging' : 'card'}
+        {...attributes}
+        {...listeners}
         onClick={onOpen}
         onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
-          // このキー操作が、開いたモーダルのボタンに伝わらないようにする
-          e.preventDefault()
-          onOpen()
+          // Enter は詳細を開く。Space はドラッグの開始。ドラッグ中のキーはドラッグの操作
+          if (e.key === 'Enter' && !isDragging) {
+            // このキー操作が、開いたモーダルのボタンに伝わらないようにする
+            e.preventDefault()
+            onOpen()
+            return
+          }
+          listeners?.onKeyDown?.(e)
         }}
       >
-        <div>{card.title}</div>
-        {(card.priority || card.dueDate) && (
-          <div className="card-meta">
-            {card.priority && (
-              <span className={`priority priority-${card.priority}`}>
-                優先度 {PRIORITY_LABELS[card.priority]}
-              </span>
-            )}
-            {card.dueDate && (
-              <span className={isOverdue(card.dueDate) ? 'due overdue' : 'due'}>
-                📅 {formatDate(card.dueDate)}
-              </span>
-            )}
-          </div>
-        )}
+        <CardBody card={card} />
       </div>
     </li>
   )
