@@ -1,8 +1,8 @@
 import { useState, type KeyboardEvent } from 'react'
-import { isOverdue } from '../date.ts'
 import { isComposing } from '../keyboard.ts'
 import { PRIORITY_LABELS } from '../priority.ts'
 import type { BoardList, Card, CardChanges } from '../types.ts'
+import DateField from './DateField.tsx'
 import Modal from './Modal.tsx'
 import Toast from './Toast.tsx'
 
@@ -49,8 +49,6 @@ function CardDetailModal({
     onUpdate({ priority: value }),
   )
   const [editingTitle, setEditingTitle] = useState(false)
-  // 期限日の年を入力している途中の値
-  const [typingDate, setTypingDate] = useState<string | null>(null)
   // 説明の編集中の内容。null なら編集していない
   const [draft, setDraft] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -69,17 +67,6 @@ function CardDetailModal({
     setEditingTitle(false)
     // 空欄なら、元のタイトルのままにする
     if (value.trim()) changeTitle(value.trim())
-  }
-
-  function handleDateChange(value: string) {
-    // 年を打っている途中は "0002-12-31" のようになる。また年の欄は6桁まで打てる。
-    // 4桁の年(1000〜9999)になっていないものは保存しない
-    if (value && !/^[1-9]\d{3}-/.test(value)) {
-      setTypingDate(value)
-      return
-    }
-    setTypingDate(null)
-    changeDueDate(value || null)
   }
 
   async function saveDescription() {
@@ -161,16 +148,7 @@ function CardDetailModal({
           )}
         </section>
 
-        <label>
-          期限日
-          <input
-            type="date"
-            className={dueDate && isOverdue(dueDate) ? 'overdue' : undefined}
-            value={typingDate ?? dueDate ?? ''}
-            onChange={(e) => handleDateChange(e.target.value)}
-            onBlur={() => setTypingDate(null)}
-          />
-        </label>
+        <DateField value={dueDate} onChange={changeDueDate} />
         <label>
           優先度
           <select

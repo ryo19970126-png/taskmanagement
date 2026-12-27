@@ -1,8 +1,19 @@
 // 期限日("2026-12-31" の形の文字列)を扱う関数
 
 // 時刻を付けると、その端末の地域の 0 時として読める
-function toLocalDate(date: string) {
+export function toLocalDate(date: string) {
   return new Date(`${date}T00:00:00`)
+}
+
+// Date を "2026-12-31" の形にする(端末の地域の日付)
+export function toDateString(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+// "2026-12-31" を "2026/12/31" にする
+export function formatFullDate(date: string) {
+  return date.replaceAll('-', '/')
 }
 
 // "2026-12-31" を "12/31" にする
