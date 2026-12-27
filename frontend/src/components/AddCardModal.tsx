@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { PRIORITY_LABELS } from '../priority.ts'
 import type { Card, NewCard } from '../types.ts'
+import DateField from './DateField.tsx'
 import Modal from './Modal.tsx'
 import Toast from './Toast.tsx'
 
@@ -81,10 +82,7 @@ function Dialog({ listTitle, onAdd, onClose }: Props & { onClose: () => void }) 
           説明
           <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
-        <label>
-          期限日
-          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-        </label>
+        <DateField value={dueDate || null} onChange={(value) => setDueDate(value ?? '')} />
         <label>
           優先度
           <select value={priority} onChange={(e) => setPriority(e.target.value)}>
