@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.taskmanagement.dto.CardCreateRequest;
 import com.taskmanagement.dto.CardResponse;
+import com.taskmanagement.dto.CardUpdateRequest;
 import com.taskmanagement.entity.BoardList;
 import com.taskmanagement.entity.Card;
 import com.taskmanagement.repository.BoardListRepository;
@@ -57,8 +58,22 @@ public class CardService {
 	}
 
 	public CardResponse findById(UUID id) {
+		return CardResponse.from(findCard(id));
+	}
+
+	// 取り出した entity を書き換えると、処理の終わりに UPDATE される。所属リストと並び順は変えない
+	@Transactional
+	public CardResponse update(UUID id, CardUpdateRequest request) {
+		Card card = findCard(id);
+		card.setTitle(request.title());
+		card.setDescription(request.description());
+		card.setDueDate(request.dueDate());
+		card.setPriority(request.priority());
+		return CardResponse.from(card);
+	}
+
+	private Card findCard(UUID id) {
 		return cards.findById(id)
-				.map(CardResponse::from)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "カードが見つかりません"));
 	}
 }

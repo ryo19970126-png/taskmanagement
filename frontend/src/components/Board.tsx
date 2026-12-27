@@ -6,9 +6,10 @@ type Props = {
   lists: BoardList[]
   cards: Card[]
   onAddCard: (listId: string, card: NewCard) => Promise<boolean>
+  onOpenCard: (cardId: string) => void
 }
 
-function Board({ lists, cards, onAddCard }: Props) {
+function Board({ lists, cards, onAddCard, onOpenCard }: Props) {
   return (
     <main className="board">
       {lists.map((list) => (
@@ -17,6 +18,7 @@ function Board({ lists, cards, onAddCard }: Props) {
           list={list}
           cards={cards.filter((card) => card.listId === list.id)}
           onAddCard={onAddCard}
+          onOpenCard={onOpenCard}
         />
       ))}
     </main>
