@@ -20,7 +20,7 @@ function App() {
   const cardsRef = useRef<Card[]>([])
   // 最後に頼んだ保存。次の保存は、これが終わってから始める
   const lastSave = useRef<Promise<unknown>>(Promise.resolve())
-  // 移動に失敗して、カードを取り直した回数
+  // カードを読み込み直した回数
   const reloads = useRef(0)
 
   const changeCards = useCallback((change: (current: Card[]) => Card[]) => {
@@ -33,6 +33,38 @@ function App() {
     const result = lastSave.current.then(task)
     lastSave.current = result
     return result
+  }
+
+  // 全カードを読み込み直す。失敗したら false を返す
+  async function reloadCards() {
+    try {
+      const latest = await fetchCards()
+      reloads.current += 1
+      changeCards(() => latest)
+      return true
+    } catch (error) {
+      console.error(error)
+      return false
+    }
+  }
+
+  // 失敗したら false を返す(メッセージはモーダルが出す)
+  function addCard(listId: string, newCard: NewCard) {
+    return enqueue(async () => {
+      try {
+        const card = await createCard(listId, newCard)
+        // 優先度に合った位置に入ると、他のカードの番号もずれるので、読み込み直す
+        if (!(await reloadCards())) {
+          changeCards((current) =>
+            placeCard([...current, card], card.id, card.listId, card.position - 1),
+          )
+        }
+        return true
+      } catch (error) {
+        console.error(error)
+        return false
+      }
+    })
   }
 
   function saveCard(id: string, changes: CardChanges) {
@@ -48,6 +80,8 @@ function App() {
             c.id === id ? { ...saved, listId: c.listId, position: c.position } : c,
           ),
         )
+        // 優先度が変わると並びも変わる。読み込み直せなくても、保存はできている
+        if (saved.priority !== card.priority) await reloadCards()
         return true
       } catch (error) {
         console.error(error)
@@ -68,36 +102,19 @@ function App() {
     enqueue(async () => {
       try {
         await moveCard(id, listId, index + 1)
-        // 待っている間に取り直していたら、この移動を画面にもう一度反映する
+        // 待っている間に読み込み直していたら、この移動を画面にもう一度反映する
         if (reloads.current !== reloadsBefore) {
           changeCards((current) => placeCard(current, id, listId, index))
         }
       } catch (error) {
         console.error(error)
         setError({ message: 'カードを移動できませんでした' })
-        try {
-          const latest = await fetchCards()
-          reloads.current += 1
-          changeCards(() => latest)
-        } catch {
+        if (!(await reloadCards())) {
           // 取り直せないときは、移動する前の位置に戻す
           changeCards((current) => placeCard(current, id, before.listId, beforeIndex))
         }
       }
     })
-  }
-
-  // 失敗したら false を返す(メッセージはモーダルが出す)
-  async function addCard(listId: string, newCard: NewCard) {
-    try {
-      const card = await createCard(listId, newCard)
-      // 返ってきたカードを足して、再読み込みせずに表示する
-      changeCards((current) => [...current, card])
-      return true
-    } catch (error) {
-      console.error(error)
-      return false
-    }
   }
 
   // 最後の [] は「画面が最初に表示されたときだけ実行する」という指定

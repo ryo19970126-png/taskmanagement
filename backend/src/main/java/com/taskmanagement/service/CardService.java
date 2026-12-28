@@ -10,6 +10,7 @@ import com.taskmanagement.dto.CardResponse;
 import com.taskmanagement.dto.CardUpdateRequest;
 import com.taskmanagement.entity.BoardList;
 import com.taskmanagement.entity.Card;
+import com.taskmanagement.entity.Priority;
 import com.taskmanagement.repository.BoardListRepository;
 import com.taskmanagement.repository.CardRepository;
 
@@ -52,10 +53,9 @@ public class CardService {
 		card.setDescription(request.description());
 		card.setDueDate(request.dueDate());
 		card.setPriority(request.priority());
-		// リストの末尾に置く。カードがないリストでは 1
-		card.setPosition(cards.findFirstByList_IdOrderByPositionDesc(list.getId())
-				.map(last -> last.getPosition() + 1)
-				.orElse(1));
+		List<Card> ordered = new ArrayList<>(cards.findByList_IdOrderByPositionAsc(list.getId()));
+		insertByPriority(ordered, card);
+		renumber(ordered);
 		return CardResponse.from(cards.save(card));
 	}
 
@@ -63,14 +63,20 @@ public class CardService {
 		return CardResponse.from(findCard(id));
 	}
 
-	// 取り出した entity を書き換えると、処理の終わりに UPDATE される。所属リストと並び順は変えない
+	// 取り出した entity を書き換えると、処理の終わりに UPDATE される。
+	// 所属リストは変えない。並び順は、優先度が変わったときだけ変える
 	@Transactional
 	public CardResponse update(UUID id, CardUpdateRequest request) {
 		Card card = findCard(id);
 		card.setTitle(request.title());
 		card.setDescription(request.description());
 		card.setDueDate(request.dueDate());
-		card.setPriority(request.priority());
+		if (card.getPriority() != request.priority()) {
+			card.setPriority(request.priority());
+			List<Card> ordered = otherCards(card.getList(), card);
+			insertByPriority(ordered, card);
+			renumber(ordered);
+		}
 		return CardResponse.from(card);
 	}
 
@@ -94,6 +100,21 @@ public class CardService {
 			renumber(otherCards(source, card));
 		}
 		return CardResponse.from(card);
+	}
+
+	// 自分より弱い優先度の最初のカードの上に入れる。なければ末尾。他のカードの順番は変えない。
+	// 常に優先度順にするのではなく、追加と優先度の変更のときだけ位置を決める
+	private void insertByPriority(List<Card> others, Card card) {
+		int index = 0;
+		while (index < others.size() && rank(others.get(index).getPriority()) <= rank(card.getPriority())) {
+			index++;
+		}
+		others.add(index, card);
+	}
+
+	// 小さいほど強い。enum は high, medium, low の順に並んでいる。なしは一番弱い
+	private int rank(Priority priority) {
+		return (priority == null) ? Priority.values().length : priority.ordinal();
 	}
 
 	// リストにある、指定したカード以外のカード(並び順)

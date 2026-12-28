@@ -142,7 +142,7 @@ class CardApiTests {
 	}
 
 	@Test
-	void createsCardAtEndOfList() throws Exception {
+	void createsCardWithoutPriorityAtEndOfList() throws Exception {
 		String location = postCard(list.getId(), "  新しいカード　")
 				.andExpect(status().isCreated())
 				.andExpect(header().exists("Location"))
@@ -230,7 +230,7 @@ class CardApiTests {
 	}
 
 	@Test
-	void updatesAllFieldsWithoutMovingCard() throws Exception {
+	void updatesAllFields() throws Exception {
 		putJson(full.getId(), "{\"title\":\"  直した　\",\"description\":\"1行目\\n2行目\","
 				+ "\"dueDate\":\"2027-03-01\",\"priority\":\"low\"}")
 				.andExpect(status().isOk())
@@ -359,6 +359,58 @@ class CardApiTests {
 		for (int i = 0; i < found.size(); i++) {
 			assertEquals(i + 1, found.get(i).getPosition());
 		}
+	}
+
+	@Test
+	void createPlacesCardByPriority() throws Exception {
+		// はじめは「全項目あり(高)」「任意項目なし(なし)」の順
+		createWithPriority("中", "medium").andExpect(jsonPath("$.position").value(2));
+		createWithPriority("低", "low");
+		createWithPriority("高", "high");
+		createWithPriority("中2", "medium");
+		assertOrder(list, "全項目あり", "高", "中", "中2", "低", "任意項目なし");
+	}
+
+	@Test
+	void changingPriorityMovesOnlyThatCard() throws Exception {
+		createWithPriority("中", "medium");
+		createWithPriority("低", "low");
+		assertOrder(list, "全項目あり", "中", "低", "任意項目なし");
+
+		// 上げる
+		setPriority(empty.getId(), "任意項目なし", "\"high\"").andExpect(jsonPath("$.position").value(2));
+		assertOrder(list, "全項目あり", "任意項目なし", "中", "低");
+
+		// 下げる(同じ優先度の中では一番下)
+		setPriority(full.getId(), "全項目あり", "\"low\"");
+		assertOrder(list, "任意項目なし", "中", "低", "全項目あり");
+
+		// なしにすると末尾
+		setPriority(empty.getId(), "任意項目なし", "null");
+		assertOrder(list, "中", "低", "全項目あり", "任意項目なし");
+	}
+
+	@Test
+	void updateWithSamePriorityKeepsManualOrder() throws Exception {
+		// 手動で、優先度なしのカードを一番上にする
+		moveCard(empty.getId(), list.getId(), 1);
+		setPriority(full.getId(), "直した", "\"high\"").andExpect(jsonPath("$.position").value(2));
+		setPriority(empty.getId(), "直した2", "null");
+		assertOrder(list, "直した2", "直した");
+
+		// 手動で上に置いた弱いカードより、追加した強いカードは上に入る
+		createWithPriority("高", "high");
+		assertOrder(list, "高", "直した2", "直した");
+	}
+
+	private ResultActions createWithPriority(String title, String priority) throws Exception {
+		return postJson("{\"listId\":\"" + list.getId() + "\",\"title\":\"" + title + "\",\"priority\":\"" + priority
+				+ "\"}").andExpect(status().isCreated());
+	}
+
+	private ResultActions setPriority(UUID id, String title, String priorityJson) throws Exception {
+		return putJson(id, "{\"title\":\"" + title + "\",\"priority\":" + priorityJson + "}")
+				.andExpect(status().isOk());
 	}
 
 	// title には、JSON でエスケープが要る文字を使わないこと
