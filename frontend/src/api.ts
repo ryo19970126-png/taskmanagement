@@ -46,6 +46,14 @@ export async function moveCard(id: string, listId: string, position: number): Pr
   return response.json()
 }
 
+// 成功の返事(204)は中身が空なので、response.json() で読まない
+export async function deleteCard(id: string): Promise<void> {
+  const response = await fetch(`/api/cards/${id}`, { method: 'DELETE' })
+  if (!response.ok) {
+    throw new Error(`カードの削除に失敗しました (${response.status})`)
+  }
+}
+
 export function fetchLists() {
   return getJson<BoardList[]>('/api/lists')
 }

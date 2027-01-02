@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createCard, fetchCards, fetchLists, moveCard, updateCard } from './api.ts'
+import { createCard, deleteCard, fetchCards, fetchLists, moveCard, updateCard } from './api.ts'
 import { cardsInList, placeCard } from './cardOrder.ts'
 import Board from './components/Board.tsx'
 import CardDetailModal from './components/CardDetailModal.tsx'
+import ConfirmDialog from './components/ConfirmDialog.tsx'
 import Toast from './components/Toast.tsx'
 import type { BoardList, Card, CardChanges, NewCard } from './types.ts'
 
@@ -14,6 +15,8 @@ function App() {
   const [failed, setFailed] = useState(false)
   // 詳細を開いているカード。開いていなければ null
   const [openCardId, setOpenCardId] = useState<string | null>(null)
+  // 削除してよいか確認中のカード。確認していなければ null
+  const [deletingCardId, setDeletingCardId] = useState<string | null>(null)
   const [error, setError] = useState<{ message: string } | null>(null)
   const clearError = useCallback(() => setError(null), [])
   // cards と同じ中身。順番を待っていた保存が、その時点の最新の内容を読めるようにする
@@ -117,6 +120,22 @@ function App() {
     })
   }
 
+  function removeCard(id: string) {
+    return enqueue(async () => {
+      try {
+        await deleteCard(id)
+        changeCards((current) => current.filter((c) => c.id !== id))
+        // 残りのカードの番号が詰まるので、読み込み直す
+        await reloadCards()
+      } catch (error) {
+        console.error(error)
+        setError({ message: 'カードを削除できませんでした' })
+        // すでに消えていた場合に、画面からも消えるようにする
+        await reloadCards()
+      }
+    })
+  }
+
   // 最後の [] は「画面が最初に表示されたときだけ実行する」という指定
   useEffect(() => {
     Promise.all([fetchLists(), fetchCards()])
@@ -131,6 +150,7 @@ function App() {
   }, [changeCards])
 
   const openCard = cards.find((card) => card.id === openCardId)
+  const deletingCard = cards.find((card) => card.id === deletingCardId)
 
   return (
     <>
@@ -147,6 +167,7 @@ function App() {
           cards={cards}
           onAddCard={addCard}
           onOpenCard={setOpenCardId}
+          onDeleteCard={setDeletingCardId}
           onMoveCard={move}
         />
       )}
@@ -158,6 +179,7 @@ function App() {
           // 選んだリストの末尾へ移動する
           onMove={(listId) => move(openCard.id, listId, cardsInList(cards, listId).length)}
           onUpdate={(changes) => saveCard(openCard.id, changes)}
+          onDelete={() => setDeletingCardId(openCard.id)}
           onClose={() => setOpenCardId(null)}
           error={error}
           onErrorDone={clearError}
@@ -165,6 +187,14 @@ function App() {
       ) : (
         // モーダルを閉じた後に保存の失敗が分かったときは、画面に出す
         <Toast error={error} onDone={clearError} />
+      )}
+      {/* 詳細モーダルの中に入れると、閉じたことがモーダルにも伝わるので、外に置く */}
+      {deletingCard && (
+        <ConfirmDialog
+          target={deletingCard.title}
+          onConfirm={() => removeCard(deletingCard.id)}
+          onClose={() => setDeletingCardId(null)}
+        />
       )}
     </>
   )

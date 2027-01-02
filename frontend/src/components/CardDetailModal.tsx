@@ -12,6 +12,7 @@ type Props = {
   onMove: (listId: string) => void
   // 保存に成功したら true を返す
   onUpdate: (changes: CardChanges) => Promise<boolean>
+  onDelete: () => void
   onClose: () => void
   error: { message: string } | null
   onErrorDone: () => void
@@ -39,6 +40,7 @@ function CardDetailModal({
   lists,
   onMove,
   onUpdate,
+  onDelete,
   onClose,
   error,
   onErrorDone,
@@ -173,6 +175,9 @@ function CardDetailModal({
             ))}
           </select>
         </label>
+        <button type="button" className="button-danger delete-card" onClick={onDelete}>
+          このカードを削除
+        </button>
       </div>
       <Toast error={error} onDone={onErrorDone} />
     </Modal>

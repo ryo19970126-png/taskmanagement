@@ -60,6 +60,53 @@ p {
   box-shadow: 0 1px 3px rgba(9, 30, 66, 0.13), 0 0 0 1px rgba(9, 30, 66, 0.08);
 }
 
+/* 右上の削除ボタン。カードに重ねて置くので、その分の余白を空ける */
+.list li {
+  position: relative;
+}
+
+.list li .card {
+  padding-right: 32px;
+}
+
+.card-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 12px;
+  color: #5e6c84;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.card-delete:hover {
+  color: #172b4d;
+  background: #f4f5f7;
+}
+
+/* カードに重ねたときと、キーボードで選んだときに表示する */
+.list li:hover .card-delete,
+.list li:focus-within .card-delete {
+  opacity: 1;
+}
+
+/* 指で操作する端末は重ねられないので、常に表示する */
+@media (hover: none) {
+  .card-delete {
+    opacity: 1;
+  }
+}
+
+.card.dragging + .card-delete {
+  display: none;
+}
+
 /* ドラッグ中の、移動先に差し込んで見せているカード */
 .card.dragging {
   opacity: 0.4;
@@ -225,6 +272,21 @@ p {
 .button-plain {
   color: #5e6c84;
   background: none;
+}
+
+.button-danger {
+  color: #fff;
+  background: #b04632;
+}
+
+.delete-card {
+  align-self: flex-start;
+}
+
+.modal p.confirm-target {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 /* カードの詳細。長いタイトルや説明は折り返す */

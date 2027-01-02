@@ -26,6 +26,7 @@ type Props = {
   cards: Card[]
   onAddCard: (listId: string, card: NewCard) => Promise<boolean>
   onOpenCard: (cardId: string) => void
+  onDeleteCard: (cardId: string) => void
   onMoveCard: (cardId: string, listId: string, index: number) => void
 }
 
@@ -37,7 +38,7 @@ type Drag = {
   overListId: string | null
 }
 
-function Board({ lists, cards, onAddCard, onOpenCard, onMoveCard }: Props) {
+function Board({ lists, cards, onAddCard, onOpenCard, onDeleteCard, onMoveCard }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null)
   const shown = drag?.cards ?? cards
   const dragged = drag && shown.find((card) => card.id === drag.cardId)
@@ -135,6 +136,7 @@ function Board({ lists, cards, onAddCard, onOpenCard, onMoveCard }: Props) {
             isTarget={drag?.overListId === list.id}
             onAddCard={onAddCard}
             onOpenCard={onOpenCard}
+            onDeleteCard={onDeleteCard}
           />
         ))}
       </main>
