@@ -57,6 +57,8 @@
 | created_at | datetime | NOT NULL | |
 | updated_at | datetime | NOT NULL | |
 
+カードの削除は物理削除（行そのものを消す）にする。コメント機能を作るときは、コメントがあるカードも削除できるようにする（今のままでは `comments.card_id` の外部キーにより削除が失敗する）。
+
 ### board_members（ボードメンバー）
 
 | カラム名 | 型 | 制約 | 備考 |
