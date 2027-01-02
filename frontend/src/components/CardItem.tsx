@@ -4,7 +4,13 @@ import type { Card } from '../types.ts'
 import CardBody from './CardBody.tsx'
 
 // 一覧の1枚のカード。クリックで詳細を開き、ドラッグで移動する
-function CardItem({ card, onOpen }: { card: Card; onOpen: () => void }) {
+type Props = {
+  card: Card
+  onOpen: () => void
+  onDelete: () => void
+}
+
+function CardItem({ card, onOpen, onDelete }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
   })
@@ -30,6 +36,15 @@ function CardItem({ card, onOpen }: { card: Card; onOpen: () => void }) {
       >
         <CardBody card={card} />
       </div>
+      {/* カードの中に置くと、押したときに詳細が開いたりドラッグが始まったりするので、外に置く */}
+      <button
+        type="button"
+        className="card-delete"
+        aria-label={`「${card.title}」を削除`}
+        onClick={onDelete}
+      >
+        ✕
+      </button>
     </li>
   )
 }

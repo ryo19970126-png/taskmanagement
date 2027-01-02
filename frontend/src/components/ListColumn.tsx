@@ -12,9 +12,10 @@ type Props = {
   isTarget: boolean
   onAddCard: (listId: string, card: NewCard) => Promise<boolean>
   onOpenCard: (cardId: string) => void
+  onDeleteCard: (cardId: string) => void
 }
 
-function ListColumn({ list, cards, isTarget, onAddCard, onOpenCard }: Props) {
+function ListColumn({ list, cards, isTarget, onAddCard, onOpenCard, onDeleteCard }: Props) {
   // 列全体をドロップ先にする(見出し・下の余白・空のリストでも離せる)
   const { setNodeRef } = useDroppable({ id: list.id })
 
@@ -24,7 +25,12 @@ function ListColumn({ list, cards, isTarget, onAddCard, onOpenCard }: Props) {
       <SortableContext items={cards} strategy={verticalListSortingStrategy}>
         <ul>
           {cards.map((card) => (
-            <CardItem key={card.id} card={card} onOpen={() => onOpenCard(card.id)} />
+            <CardItem
+              key={card.id}
+              card={card}
+              onOpen={() => onOpenCard(card.id)}
+              onDelete={() => onDeleteCard(card.id)}
+            />
           ))}
         </ul>
       </SortableContext>
