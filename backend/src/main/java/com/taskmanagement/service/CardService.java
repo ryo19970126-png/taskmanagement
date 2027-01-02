@@ -102,6 +102,14 @@ public class CardService {
 		return CardResponse.from(card);
 	}
 
+	// DB の行そのものを消す(物理削除)。残ったカードの番号は 1, 2, 3… と詰める
+	@Transactional
+	public void delete(UUID id) {
+		Card card = findCard(id);
+		renumber(otherCards(card.getList(), card));
+		cards.delete(card);
+	}
+
 	// 自分より弱い優先度の最初のカードの上に入れる。なければ末尾。他のカードの順番は変えない。
 	// 常に優先度順にするのではなく、追加と優先度の変更のときだけ位置を決める
 	private void insertByPriority(List<Card> others, Card card) {

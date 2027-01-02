@@ -2,6 +2,7 @@ package com.taskmanagement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -418,5 +419,34 @@ class CardApiTests {
 		return mockMvc.perform(post("/api/cards")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"listId\":\"" + listId + "\",\"title\":\"" + title + "\"}"));
+	}
+
+	@Test
+	void deletesCardFromDatabaseAndClosesGap() throws Exception {
+		mockMvc.perform(delete("/api/cards/" + full.getId()))
+				.andExpect(status().isNoContent());
+
+		entityManager.flush();
+		entityManager.clear();
+		// Java のクラスを通さず SQL で数えて、行そのものがないことを確かめる
+		assertEquals(0, countRows(full.getId()));
+		assertEquals(1, countRows(empty.getId()));
+		assertEquals(1, cards.findById(empty.getId()).orElseThrow().getPosition());
+	}
+
+	@Test
+	void deletingUnknownOrDeletedCardReturns404() throws Exception {
+		mockMvc.perform(delete("/api/cards/" + UUID.randomUUID())).andExpect(status().isNotFound());
+
+		mockMvc.perform(delete("/api/cards/" + full.getId())).andExpect(status().isNoContent());
+		mockMvc.perform(delete("/api/cards/" + full.getId())).andExpect(status().isNotFound());
+	}
+
+	private int countRows(UUID id) {
+		Number count = (Number) entityManager
+				.createNativeQuery("select count(*) from cards where id = :id")
+				.setParameter("id", id)
+				.getSingleResult();
+		return count.intValue();
 	}
 }
